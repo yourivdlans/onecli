@@ -6,6 +6,7 @@ import { Fact } from "@/lib/components/fact";
 import { TEXT_LINK_CLASS } from "@/lib/components/text-link-class";
 import { VaultTile } from "@/lib/screens/vaults/vault-tile";
 import { dayOf, lastUsedWords } from "@/lib/screens/items/item-words";
+import { ItemValue } from "./item-value";
 
 export interface ItemFactsProps {
   item: Pick<
@@ -16,6 +17,7 @@ export interface ItemFactsProps {
     | "createdAt"
     | "rotatedAt"
     | "lastUsedAt"
+    | "opRef"
     | "sentAs"
     | "addedBy"
   >;
@@ -35,11 +37,8 @@ export interface ItemFactsProps {
   replaceRef?: React.Ref<HTMLButtonElement>;
 }
 
-/** Dots in place of a value. The API never sends one: these say so. */
-const DOTS = "••••••••••••••••••••";
-
 /**
- * What an item is: its value (never shown), where it works, how it is
+ * What an item is: its masked value or readable reference, where it works, how it is
  * sent, which vault holds it and who added it. A row the API has nothing
  * for is left out, never shown empty.
  */
@@ -57,21 +56,15 @@ export const ItemFacts = ({
     {item.kind === "app" ? null : (
       <Fact
         term="Value"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"
       >
-        <span aria-hidden="true" className="font-mono tracking-widest">
-          {DOTS}
-        </span>
-        <span>Never sent to agents</span>
-        <span className="text-muted-foreground">
-          Set <time dateTime={item.rotatedAt}>{dayOf(item.rotatedAt)}</time>
-        </span>
+        <ItemValue item={item} />
         {onReplace ? (
           <Button
             ref={replaceRef}
             variant="outline"
             size="sm"
-            className="sm:ml-auto"
+            className="shrink-0"
             onClick={onReplace}
           >
             Replace

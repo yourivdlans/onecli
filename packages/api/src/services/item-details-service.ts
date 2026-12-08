@@ -16,16 +16,17 @@ import type { VaultCaller } from "./vault-service";
  * it. Only the single-item read carries them, so the lists stay as narrow
  * as `item-service.ts` keeps them.
  *
- * Zero credentials: the one select below reads `injectionConfig` and the
- * `authMode` word of `metadata`. Never `encryptedValue`, `opRef` or
- * `credentials`. From the config only a header or parameter name and a
- * scheme word reach the answer, the value as dots, so neither a value nor
- * a key a person typed into a format can.
+ * No credentials: the select never reads `encryptedValue` or `credentials`.
+ * The signed-in item page may show a 1Password reference, without resolving it.
+ * From injection config only a header or parameter name and a scheme word
+ * reach the answer, with the credential itself as dots.
  */
 
 export const MASK = "••••";
 
 export interface ItemDetailsView extends ItemView {
+  /** Reference shown on the item page, never the resolved credential. */
+  opRef: string | null;
   /** How the gateway sends the key, the value masked. null: an app, or not known. */
   sentAs: string | null;
   /** Who added it. null: not known, or that person is no longer in the organization. */
@@ -100,7 +101,8 @@ export const getItemDetails = async (
 ): Promise<ItemDetailsView> => {
   // Fences the organization and checks the vault, as every item read does.
   const view = await getItem(caller, itemId);
-  if (view.kind === "app") return { ...view, sentAs: null, addedBy: null };
+  if (view.kind === "app")
+    return { ...view, opRef: null, sentAs: null, addedBy: null };
   const row = await db.secret.findFirst({
     where: {
       id: view.id,
@@ -110,6 +112,8 @@ export const getItemDetails = async (
     },
     select: {
       type: true,
+      valueSource: true,
+      opRef: true,
       injectionConfig: true,
       metadata: true,
       // The first version names who set the first value. A key from before
@@ -121,9 +125,10 @@ export const getItemDetails = async (
       },
     },
   });
-  if (!row) return { ...view, sentAs: null, addedBy: null };
+  if (!row) return { ...view, opRef: null, sentAs: null, addedBy: null };
   return {
     ...view,
+    opRef: row.valueSource === "onepassword" ? row.opRef : null,
     sentAs: sentAsOf(row.type, row.injectionConfig, row.metadata),
     addedBy: await memberName(
       caller.organizationId,

@@ -1666,7 +1666,7 @@
                 "type": "string"
               },
               "value": {
-                "description": "The key itself. Stored encrypted. No answer ever carries it back.",
+                "description": "The key itself (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes, resolved at request time using this vault's connected 1Password service account. Credential values are never returned; item details may include the reference.",
                 "maxLength": 10000,
                 "minLength": 1,
                 "type": "string"
@@ -1704,7 +1704,7 @@
                 "type": "string"
               },
               "value": {
-                "description": "The key itself. Stored encrypted. No answer ever carries it back.",
+                "description": "The key itself (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes, resolved at request time using this vault's connected 1Password service account. Credential values are never returned; item details may include the reference.",
                 "maxLength": 10000,
                 "minLength": 1,
                 "type": "string"
@@ -1757,6 +1757,13 @@
                   "null"
                 ]
               },
+              "opRef": {
+                "description": "1Password reference for the item page. Never the resolved credential. null: an inline key or app.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "sentAs": {
                 "description": "How the gateway sends a key, the value as dots: a header, a query parameter or a path. Built from the stored config, never from the value. null: an app, or not known.",
                 "type": [
@@ -1766,6 +1773,7 @@
               }
             },
             "required": [
+              "opRef",
               "sentAs",
               "addedBy"
             ],
@@ -3393,7 +3401,7 @@
         "additionalProperties": false,
         "properties": {
           "value": {
-            "description": "The key's new value. Stored encrypted. No answer ever carries it back.",
+            "description": "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source, or updates an existing reference. Credential values are never returned; item details may include the reference.",
             "maxLength": 10000,
             "minLength": 1,
             "type": "string"

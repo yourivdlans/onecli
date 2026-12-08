@@ -1333,6 +1333,22 @@ describe("an item: the header and facts, as the mock", () => {
     );
   });
 
+  it("shows a saved 1Password reference with its resolution hint", async () => {
+    aKey();
+    const opRef = "op://vault/item/password";
+    itemsApi.get.mockResolvedValue({ ...KEY, opRef });
+    show();
+    await screen.findByRole("heading", { level: 1, name: "Stripe test key" });
+    const value = fact("Value") as HTMLElement;
+    expect(within(value).getByText(opRef)).toBeVisible();
+    expect(
+      within(value).getByText(
+        "Resolves using 1Password and never sent to agents",
+      ),
+    ).toBeVisible();
+    expect(within(value).queryByText("••••••••••••••••••••")).toBeNull();
+  });
+
   it("shows Sent as and who added a key, from the item's answer", async () => {
     aKey();
     itemsApi.get.mockResolvedValue({

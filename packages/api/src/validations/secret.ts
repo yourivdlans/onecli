@@ -251,13 +251,36 @@ export const hostPatternSchema = z
 export const valueSources = ["inline", "onepassword"] as const;
 
 // 1Password secret reference, op://vault/item/field (>= 3 path segments).
-const opRefSchema = z
+export const opRefSchema = z
   .string()
   .min(1)
   .refine(
     (v) =>
       v.startsWith("op://") &&
       v.slice(5).split("/").filter(Boolean).length >= 3,
+    { message: "Must be a 1Password reference (op://vault/item/field)" },
+  );
+
+/** A candidate reference from a key field, including 1Password's surrounding quotes. */
+export const pastedOpRef = (value: string): string | null => {
+  const trimmed = value.trim();
+  if (trimmed.startsWith('"op://')) {
+    // Keep an unmatched quote so validation refuses it rather than storing it inline.
+    return trimmed.endsWith('"') ? trimmed.slice(1, -1) : trimmed;
+  }
+  return trimmed.startsWith("op://") ? trimmed : null;
+};
+
+/** A pasted key or a reference resolved by the vault's 1Password connection. */
+export const keyValueSchema = z
+  .string({ error: "Enter a value." })
+  .min(1, { error: "Enter a value." })
+  .max(10000, { error: "The value is too long." })
+  .refine(
+    (value) => {
+      const opRef = pastedOpRef(value);
+      return opRef === null || opRefSchema.safeParse(opRef).success;
+    },
     { message: "Must be a 1Password reference (op://vault/item/field)" },
   );
 

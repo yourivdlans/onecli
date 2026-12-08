@@ -66,6 +66,37 @@ describe("a key's fields", () => {
     expect(valueProblem("k".repeat(10001))).toMatch(/10000/);
   });
 
+  it("accepts 1Password references and rejects incomplete ones in the form and API", () => {
+    for (const value of [
+      "op://vault/item/field",
+      " op://API Keys/Example/section/credential\n",
+      ' "op://OneCLI Trial/Some other test/password"\n',
+    ]) {
+      expect(valueProblem(value)).toBeNull();
+      for (const body of [
+        apiKeyBody({ ...FIELDS, value }),
+        llmKeyBody({ provider: "openai", value }),
+      ]) {
+        expect(createItemBodySchema.safeParse(body).success).toBe(true);
+      }
+    }
+    for (const value of [
+      "op://",
+      "op://vault",
+      "op://vault/item",
+      '"op://vault/item"',
+      '"op://vault/item/field',
+    ]) {
+      expect(valueProblem(value)).toMatch(/1Password reference/);
+      for (const body of [
+        apiKeyBody({ ...FIELDS, value }),
+        llmKeyBody({ provider: "anthropic", value }),
+      ]) {
+        expect(createItemBodySchema.safeParse(body).success).toBe(false);
+      }
+    }
+  });
+
   it("takes a host alone: no scheme, no path, no spaces", () => {
     expect(hostProblem("")).toMatch(/host/);
     expect(hostProblem("api.stripe.com")).toBeNull();

@@ -289,6 +289,55 @@ describe.skipIf(!PROOF_URL)(
       }
     });
 
+    it.each(
+      (["api_key", "anthropic", "openai"] as const).flatMap((kind) =>
+        [false, true].map((quoted) => ({ kind, quoted })),
+      ),
+    )(
+      "a pasted $kind reference is stored for the gateway and never probed as a literal key (quoted: $quoted)",
+      async ({ kind, quoted }) => {
+        const { setLlmKeyCheck } =
+          await import("../../services/llm-key-check.js");
+        const probe = vi.fn(async () => {});
+        setLlmKeyCheck(probe);
+        const opRef = "op://API Keys/Example/credential";
+        const value = quoted ? ` "${opRef}"\n` : ` ${opRef}\n`;
+        try {
+          const made = await call(
+            "POST",
+            `/vaults/${VAULT}/items`,
+            kind === "api_key"
+              ? { ...apiKey, value }
+              : { kind: "llm_key", provider: kind, value },
+          );
+          expect(made.status).toBe(201);
+          expect(made.text).not.toContain(opRef);
+          expect(probe).not.toHaveBeenCalled();
+          const row = await db.secret.findFirstOrThrow({
+            where: { workspaceId: VAULT },
+          });
+          expect(row).toMatchObject({
+            valueSource: "onepassword",
+            opRef,
+            encryptedValue: null,
+          });
+          const version = await db.itemVersion.findFirstOrThrow({
+            where: { secretId: row.id },
+          });
+          expect(version).toMatchObject({
+            encryptedValue: null,
+            config: { valueSource: "onepassword", opRef },
+          });
+          const audit = await db.auditLog.findMany({
+            where: { organizationId: ORG },
+          });
+          expect(JSON.stringify(audit)).not.toContain(opRef);
+        } finally {
+          setLlmKeyCheck(null);
+        }
+      },
+    );
+
     it("the vault's creator renames and deletes it", async () => {
       const made = await call("POST", "/vaults", { name: "Made here" });
       expect(made.status).toBe(201);
@@ -836,6 +885,73 @@ describe.skipIf(!PROOF_URL)(
 
     describe("PUT /items/{id}/value", () => {
       const NEW = `${PLANTED}-replaced`;
+
+      it.each([false, true])(
+        "replacing an inline value with a reference keeps only the normalized reference (quoted: %s)",
+        async (quoted) => {
+          const id = await keyWithValues(0);
+          const opRef = "op://OneCLI Trial/Some other test/password";
+          const value = quoted ? ` "${opRef}"\n` : opRef;
+          const res = await replace(id, { value }, '"1"');
+          expect(res.status).toBe(200);
+          expect(JSON.parse(res.text).opRef).toBe(opRef);
+          const expected = { valueSource: "onepassword", opRef };
+          expect(
+            await db.secret.findUniqueOrThrow({ where: { id } }),
+          ).toMatchObject({
+            ...expected,
+            encryptedValue: null,
+            currentVersion: 2,
+          });
+          expect(
+            await db.itemVersion.findFirstOrThrow({
+              where: { secretId: id, version: 2 },
+            }),
+          ).toMatchObject({ encryptedValue: null, config: expected });
+          const audit = await db.auditLog.findMany({
+            where: { organizationId: ORG, action: "rotate" },
+          });
+          expect(audit).toHaveLength(1);
+          expect(JSON.stringify(audit)).not.toContain(opRef);
+          expect((await replace(id, { value: NEW }, '"2"')).status).toBe(422);
+          const nextRef = "op://OneCLI Trial/Another item/password";
+          const changed = await replace(
+            id,
+            { value: quoted ? `"${nextRef}"` : nextRef },
+            '"2"',
+          );
+          expect(changed.status).toBe(200);
+          expect(JSON.parse(changed.text).opRef).toBe(nextRef);
+          expect(
+            await db.secret.findUniqueOrThrow({ where: { id } }),
+          ).toMatchObject({
+            valueSource: "onepassword",
+            opRef: nextRef,
+            encryptedValue: null,
+            currentVersion: 3,
+          });
+          expect(
+            await db.itemVersion.findFirstOrThrow({
+              where: { secretId: id, version: 3 },
+            }),
+          ).toMatchObject({
+            encryptedValue: null,
+            config: { valueSource: "onepassword", opRef: nextRef },
+          });
+        },
+      );
+
+      it.each(['"op://vault/item"', '"op://vault/item/field'])(
+        "rejects malformed quoted references without writing a version",
+        async (value) => {
+          const id = await keyWithValues(0);
+          const before = await keyState(id);
+          const res = await replace(id, { value }, '"1"');
+          expect(res.status).toBe(422);
+          expect(res.text).not.toContain(value);
+          expect(await keyState(id)).toEqual(before);
+        },
+      );
 
       it("replaces the value as a new version, sealed, audited as rotate, never echoed", async () => {
         const id = await keyWithValues(0);

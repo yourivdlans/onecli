@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type Ref } from "react";
+import { useId, type Ref } from "react";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@onecli/ui/components/button";
 import { Input } from "@onecli/ui/components/input";
@@ -12,6 +12,7 @@ import {
 } from "@onecli/ui/components/input-group";
 import { Label } from "@onecli/ui/components/label";
 import { cn } from "@onecli/ui/lib/utils";
+import { useKeyVisibility } from "./use-key-visibility";
 
 export interface KeyValueFieldProps {
   /** The field's name. "Key" unless said otherwise. */
@@ -24,8 +25,8 @@ export interface KeyValueFieldProps {
 }
 
 /**
- * Where a key is pasted. It is hidden until the eye is pressed, and it
- * lives only in the form: it is sent once and never read back.
+ * Where a key is pasted. Literal values are hidden until the eye is pressed;
+ * references are readable. The value lives only in the form and is never read back.
  */
 export const KeyValueField = ({
   label = "Key",
@@ -35,7 +36,7 @@ export const KeyValueField = ({
   placeholder,
   disabled = false,
 }: KeyValueFieldProps) => {
-  const [shown, setShown] = useState(false);
+  const { source, shown, toggle } = useKeyVisibility(value);
   const fieldId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -63,7 +64,7 @@ export const KeyValueField = ({
             aria-label="Show the key"
             aria-pressed={shown}
             disabled={disabled}
-            onClick={() => setShown((now) => !now)}
+            onClick={toggle}
           >
             {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
           </InputGroupButton>
@@ -74,7 +75,8 @@ export const KeyValueField = ({
         className="text-muted-foreground flex items-center gap-1.5 text-xs"
       >
         <Lock className="size-3.5" aria-hidden="true" />
-        Encrypted. Never shown again, never sent to agents.
+        {source.inputHint ??
+          "Encrypted. Never shown again, never sent to agents."}
       </p>
       {problem ? (
         <p id={errorId} role="alert" className="text-destructive text-sm">
@@ -113,7 +115,7 @@ export const CompactKeyValueField = ({
   inputRef,
   className,
 }: CompactKeyValueFieldProps) => {
-  const [shown, setShown] = useState(false);
+  const { shown, toggle } = useKeyVisibility(value);
 
   return (
     <span className={cn("relative min-w-0", className)}>
@@ -138,7 +140,7 @@ export const CompactKeyValueField = ({
         aria-label="Show the key"
         aria-pressed={shown}
         disabled={disabled}
-        onClick={() => setShown((now) => !now)}
+        onClick={toggle}
         className="text-muted-foreground hover:text-foreground absolute top-[3px] right-[3px] rounded-none"
       >
         {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}

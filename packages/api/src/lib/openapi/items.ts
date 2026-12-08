@@ -32,6 +32,7 @@ import {
 import {
   hostPatternSchema,
   injectionFormsSchema,
+  keyValueSchema,
 } from "../../validations/secret";
 import type { ItemView } from "../../services/item-service";
 import {
@@ -124,6 +125,10 @@ export const itemSchema = z
 
 export const itemDetailsSchema = itemSchema
   .extend({
+    opRef: z.string().nullable().openapi({
+      description:
+        "1Password reference for the item page. Never the resolved credential. null: an inline key or app.",
+    }),
     sentAs: z.string().nullable().openapi({
       description:
         "How the gateway sends a key, the value as dots: a header, a query parameter or a path. Built from the stored config, never from the value. null: an app, or not known.",
@@ -220,6 +225,7 @@ const detailsToWire = (
   item: ItemDetailsView,
 ): z.infer<typeof itemDetailsSchema> => ({
   ...itemToWire(item),
+  opRef: item.opRef,
   sentAs: item.sentAs,
   addedBy: item.addedBy ? { name: item.addedBy.name } : null,
 });
@@ -304,9 +310,9 @@ export const getPermissionsRoute = v2Route({
 
 const keyFields = {
   name: z.string().trim().min(1).max(255),
-  value: z.string().min(1).max(10000).openapi({
+  value: keyValueSchema.meta({
     description:
-      "The key itself. Stored encrypted. No answer ever carries it back.",
+      "The key itself (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes, resolved at request time using this vault's connected 1Password service account. Credential values are never returned; item details may include the reference.",
   }),
 };
 
@@ -494,14 +500,10 @@ export const listVersionsRoute = v2Route({
 export const replaceValueBodySchema = z
   .object({
     // Fixed words: no issue message ever quotes the value back.
-    value: z
-      .string({ error: "Enter a value." })
-      .min(1, { error: "Enter a value." })
-      .max(10000, { error: "The value is too long." })
-      .openapi({
-        description:
-          "The key's new value. Stored encrypted. No answer ever carries it back.",
-      }),
+    value: keyValueSchema.meta({
+      description:
+        "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source, or updates an existing reference. Credential values are never returned; item details may include the reference.",
+    }),
   })
   .strict()
   .openapi("ReplaceItemValue");

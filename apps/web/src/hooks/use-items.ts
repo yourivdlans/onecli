@@ -191,6 +191,12 @@ export const useItemAdded = () => {
       toast.success(`Added to ${vaultName}`);
       queryClient.setQueryData(queryKeys.v2.items.detail(item.id), item);
       await Promise.all([
+        // Creation returns a list row. Fetch its reference and other details
+        // when the item page opens, even within the normal freshness window.
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.v2.items.detail(item.id),
+          exact: true,
+        }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.v2.items.lists(),
         }),

@@ -22,13 +22,14 @@ import {
  */
 export type Item = z.infer<typeof itemSchema>;
 /**
- * One item as `GET /v2/items/{id}` answers: an `Item`, plus how a key is
- * sent and who added it. A write's answer is a plain `Item`, put in the
- * same cache entry until the read comes back, so both extras may be
- * missing for a moment.
+ * One item as `GET /v2/items/{id}` answers: an `Item`, plus its reference,
+ * how it is sent and who added it. A list row or write may populate the
+ * same cache entry before the details arrive.
  */
 export type ItemDetails = Item &
-  Partial<Pick<z.infer<typeof itemDetailsSchema>, "sentAs" | "addedBy">>;
+  Partial<
+    Pick<z.infer<typeof itemDetailsSchema>, "sentAs" | "addedBy" | "opRef">
+  >;
 type PermissionsWire = z.infer<typeof permissionsSchema>;
 
 /**

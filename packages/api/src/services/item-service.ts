@@ -25,7 +25,12 @@ import type {
   PermissionWrite,
 } from "./permission-service";
 import { buildSecretCreate, updateSecret } from "./secret-service";
-import { isPathInjection, isPathSafeValue } from "../validations/secret";
+import {
+  isPathInjection,
+  isPathSafeValue,
+  opRefSchema,
+  pastedOpRef,
+} from "../validations/secret";
 import {
   listVersions,
   restoreVersionInTx,
@@ -580,14 +585,27 @@ const LLM_HOSTS = {
   openai: "api.openai.com",
 } as const;
 
+const keyValueSource = (value: string) => {
+  const opRef = pastedOpRef(value);
+  if (opRef !== null && !opRefSchema.safeParse(opRef).success) {
+    throw new ServiceError(
+      "BAD_REQUEST",
+      "Must be a 1Password reference (op://vault/item/field)",
+    );
+  }
+  return opRef !== null
+    ? { valueSource: "onepassword" as const, opRef }
+    : { valueSource: "inline" as const, value };
+};
+
 /** The stored form of a `/v2` key: the same for a vault's key and a shared key. */
-export const toSecretInput = (input: KeyItemInput): CreateSecretInput =>
-  input.kind === "api_key"
+export const toSecretInput = (input: KeyItemInput): CreateSecretInput => {
+  const source = keyValueSource(input.value);
+  return input.kind === "api_key"
     ? {
         name: input.name,
         type: "generic",
-        valueSource: "inline",
-        value: input.value,
+        ...source,
         hostPattern: input.hostPattern,
         pathPattern: input.pathPattern,
         injectionConfig: input.injectionConfig,
@@ -595,11 +613,11 @@ export const toSecretInput = (input: KeyItemInput): CreateSecretInput =>
     : {
         name: input.name ?? llmKeyName(input.provider, input.value),
         type: input.provider,
-        valueSource: "inline",
-        value: input.value,
+        ...source,
         hostPattern: LLM_HOSTS[input.provider],
         injectionConfig: null,
       };
+};
 
 /** Another item of this name in the vault (a key's name, an app's label). */
 const assertNameFree = async (
@@ -728,7 +746,11 @@ export const createKeyItem = async (
   );
   // A pasted LLM key is asked of its provider before it is kept; a
   // sign-in's token (`extras`) came from the provider just now.
-  if (input.kind === "llm_key" && !extras) {
+  if (
+    input.kind === "llm_key" &&
+    built.data.valueSource !== "onepassword" &&
+    !extras
+  ) {
     await assertLlmKeyWorks(input.provider, input.value.trim());
   }
   const key = extras
@@ -1195,29 +1217,33 @@ export const replaceItemValue = async (
     select: { valueSource: true, injectionConfig: true, workspaceId: true },
   });
   if (!owner?.workspaceId) throw itemNotFound();
-  if (owner.valueSource === "onepassword") {
-    throw new ServiceError(
-      "UNPROCESSABLE",
-      "This key reads its value from 1Password. Change it there.",
-    );
-  }
-  // updateSecret checks a path value only beside a new injection config.
-  // Fixed words: the value is never quoted back.
-  if (
-    isPathInjection(owner.injectionConfig) &&
-    !isPathSafeValue(value.trim())
-  ) {
-    throw new ServiceError(
-      "UNPROCESSABLE",
-      "This key is sent in the URL path, so its value cannot hold / ? # % spaces or control characters.",
-    );
-  }
   try {
+    const source = keyValueSource(value);
+    if (
+      owner.valueSource === "onepassword" &&
+      source.valueSource !== "onepassword"
+    ) {
+      throw new ServiceError(
+        "UNPROCESSABLE",
+        "This key reads its value from 1Password. Enter a 1Password reference, or change the value in 1Password.",
+      );
+    }
+    // Reference values are checked by the gateway after resolution.
+    if (
+      source.valueSource !== "onepassword" &&
+      isPathInjection(owner.injectionConfig) &&
+      !isPathSafeValue(value.trim())
+    ) {
+      throw new ServiceError(
+        "UNPROCESSABLE",
+        "This key is sent in the URL path, so its value cannot hold / ? # % spaces or control characters.",
+      );
+    }
     await updateSecret(
       // The key's own owner, from its row, never a vault id from the URL.
       { workspaceId: owner.workspaceId },
       itemId,
-      { value },
+      source,
       { userId: caller.userId, ifVersion: expected },
     );
   } catch (error) {
