@@ -251,13 +251,25 @@ export const hostPatternSchema = z
 export const valueSources = ["inline", "onepassword"] as const;
 
 // 1Password secret reference, op://vault/item/field (>= 3 path segments).
-const opRefSchema = z
+export const opRefSchema = z
   .string()
   .min(1)
   .refine(
     (v) =>
       v.startsWith("op://") &&
       v.slice(5).split("/").filter(Boolean).length >= 3,
+    { message: "Must be a 1Password reference (op://vault/item/field)" },
+  );
+
+/** A pasted key or a reference resolved by the vault's 1Password connection. */
+export const keyValueSchema = z
+  .string()
+  .min(1)
+  .max(10000)
+  .refine(
+    (value) =>
+      !value.trim().startsWith("op://") ||
+      opRefSchema.safeParse(value.trim()).success,
     { message: "Must be a 1Password reference (op://vault/item/field)" },
   );
 

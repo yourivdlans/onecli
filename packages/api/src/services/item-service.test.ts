@@ -5,9 +5,57 @@ import {
   connectionToItem,
   secretKind,
   secretToItem,
+  toSecretInput,
 } from "./item-service";
 
 const NO_PERMS = { item: null, tools: [] };
+
+describe("pasted 1Password references", () => {
+  it.each(["api_key", "anthropic", "openai"] as const)(
+    "%s uses the reference source without an inline value",
+    (kind) => {
+      const common = {
+        name: "My key",
+        value: "  op://API Keys/Example/credential\n",
+      };
+      const key = toSecretInput(
+        kind === "api_key"
+          ? {
+              ...common,
+              kind,
+              hostPattern: "api.example.com",
+              injectionConfig: { headerName: "x-key" },
+            }
+          : { ...common, kind: "llm_key", provider: kind },
+      );
+      expect(key).toMatchObject({
+        valueSource: "onepassword",
+        opRef: "op://API Keys/Example/credential",
+      });
+      expect(key).not.toHaveProperty("value");
+    },
+  );
+
+  it("rejects an incomplete reference rather than storing it as a key", () => {
+    expect(() =>
+      toSecretInput({
+        kind: "llm_key",
+        provider: "openai",
+        value: "op://vault/item",
+      }),
+    ).toThrow(/1Password reference/);
+  });
+
+  it("keeps ordinary pasted keys inline", () => {
+    expect(
+      toSecretInput({
+        kind: "llm_key",
+        provider: "anthropic",
+        value: "plain-key",
+      }),
+    ).toMatchObject({ valueSource: "inline", value: "plain-key" });
+  });
+});
 
 describe("item mapping", () => {
   it("names an LLM provider's key llm_key, every other secret api_key", () => {

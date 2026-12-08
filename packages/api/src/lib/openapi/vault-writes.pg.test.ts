@@ -289,6 +289,50 @@ describe.skipIf(!PROOF_URL)(
       }
     });
 
+    it.each(["api_key", "anthropic", "openai"] as const)(
+      "a pasted %s reference is stored for the gateway and never probed as a literal key",
+      async (kind) => {
+        const { setLlmKeyCheck } =
+          await import("../../services/llm-key-check.js");
+        const probe = vi.fn(async () => {});
+        setLlmKeyCheck(probe);
+        const opRef = "op://API Keys/Example/credential";
+        try {
+          const made = await call(
+            "POST",
+            `/vaults/${VAULT}/items`,
+            kind === "api_key"
+              ? { ...apiKey, value: ` ${opRef}\n` }
+              : { kind: "llm_key", provider: kind, value: ` ${opRef}\n` },
+          );
+          expect(made.status).toBe(201);
+          expect(made.text).not.toContain(opRef);
+          expect(probe).not.toHaveBeenCalled();
+          const row = await db.secret.findFirstOrThrow({
+            where: { workspaceId: VAULT },
+          });
+          expect(row).toMatchObject({
+            valueSource: "onepassword",
+            opRef,
+            encryptedValue: null,
+          });
+          const version = await db.itemVersion.findFirstOrThrow({
+            where: { secretId: row.id },
+          });
+          expect(version).toMatchObject({
+            encryptedValue: null,
+            config: { valueSource: "onepassword", opRef },
+          });
+          const audit = await db.auditLog.findMany({
+            where: { organizationId: ORG },
+          });
+          expect(JSON.stringify(audit)).not.toContain(opRef);
+        } finally {
+          setLlmKeyCheck(null);
+        }
+      },
+    );
+
     it("the vault's creator renames and deletes it", async () => {
       const made = await call("POST", "/vaults", { name: "Made here" });
       expect(made.status).toBe(201);

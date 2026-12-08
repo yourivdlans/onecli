@@ -32,6 +32,7 @@ import {
 import {
   hostPatternSchema,
   injectionFormsSchema,
+  keyValueSchema,
 } from "../../validations/secret";
 import type { ItemView } from "../../services/item-service";
 import {
@@ -304,9 +305,9 @@ export const getPermissionsRoute = v2Route({
 
 const keyFields = {
   name: z.string().trim().min(1).max(255),
-  value: z.string().min(1).max(10000).openapi({
+  value: keyValueSchema.meta({
     description:
-      "The key itself. Stored encrypted. No answer ever carries it back.",
+      "The key itself (stored encrypted), or an op://vault/item/field reference resolved at request time using this vault's connected 1Password service account. No answer ever carries the value or reference back.",
   }),
 };
 

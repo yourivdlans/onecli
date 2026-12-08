@@ -25,7 +25,11 @@ import type {
   PermissionWrite,
 } from "./permission-service";
 import { buildSecretCreate, updateSecret } from "./secret-service";
-import { isPathInjection, isPathSafeValue } from "../validations/secret";
+import {
+  isPathInjection,
+  isPathSafeValue,
+  opRefSchema,
+} from "../validations/secret";
 import {
   listVersions,
   restoreVersionInTx,
@@ -581,13 +585,23 @@ const LLM_HOSTS = {
 } as const;
 
 /** The stored form of a `/v2` key: the same for a vault's key and a shared key. */
-export const toSecretInput = (input: KeyItemInput): CreateSecretInput =>
-  input.kind === "api_key"
+export const toSecretInput = (input: KeyItemInput): CreateSecretInput => {
+  const value = input.value.trim();
+  const fromOnePassword = value.startsWith("op://");
+  if (fromOnePassword && !opRefSchema.safeParse(value).success) {
+    throw new ServiceError(
+      "BAD_REQUEST",
+      "Must be a 1Password reference (op://vault/item/field)",
+    );
+  }
+  const source = fromOnePassword
+    ? { valueSource: "onepassword" as const, opRef: value }
+    : { valueSource: "inline" as const, value: input.value };
+  return input.kind === "api_key"
     ? {
         name: input.name,
         type: "generic",
-        valueSource: "inline",
-        value: input.value,
+        ...source,
         hostPattern: input.hostPattern,
         pathPattern: input.pathPattern,
         injectionConfig: input.injectionConfig,
@@ -595,11 +609,11 @@ export const toSecretInput = (input: KeyItemInput): CreateSecretInput =>
     : {
         name: input.name ?? llmKeyName(input.provider, input.value),
         type: input.provider,
-        valueSource: "inline",
-        value: input.value,
+        ...source,
         hostPattern: LLM_HOSTS[input.provider],
         injectionConfig: null,
       };
+};
 
 /** Another item of this name in the vault (a key's name, an app's label). */
 const assertNameFree = async (
@@ -728,7 +742,11 @@ export const createKeyItem = async (
   );
   // A pasted LLM key is asked of its provider before it is kept; a
   // sign-in's token (`extras`) came from the provider just now.
-  if (input.kind === "llm_key" && !extras) {
+  if (
+    input.kind === "llm_key" &&
+    built.data.valueSource !== "onepassword" &&
+    !extras
+  ) {
     await assertLlmKeyWorks(input.provider, input.value.trim());
   }
   const key = extras

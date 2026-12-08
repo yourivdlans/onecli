@@ -1666,7 +1666,7 @@
                 "type": "string"
               },
               "value": {
-                "description": "The key itself. Stored encrypted. No answer ever carries it back.",
+                "description": "The key itself (stored encrypted), or an op://vault/item/field reference resolved at request time using this vault's connected 1Password service account. No answer ever carries the value or reference back.",
                 "maxLength": 10000,
                 "minLength": 1,
                 "type": "string"
@@ -1704,7 +1704,7 @@
                 "type": "string"
               },
               "value": {
-                "description": "The key itself. Stored encrypted. No answer ever carries it back.",
+                "description": "The key itself (stored encrypted), or an op://vault/item/field reference resolved at request time using this vault's connected 1Password service account. No answer ever carries the value or reference back.",
                 "maxLength": 10000,
                 "minLength": 1,
                 "type": "string"
