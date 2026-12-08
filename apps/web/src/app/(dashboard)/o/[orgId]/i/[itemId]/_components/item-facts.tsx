@@ -58,31 +58,44 @@ export const ItemFacts = ({
     {item.kind === "app" ? null : (
       <Fact
         term="Value"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"
       >
-        {item.opRef ? (
-          <span className="w-full min-w-0 font-mono break-all">
-            {item.opRef}
+        <div
+          className={cn(
+            "min-w-0",
+            item.opRef
+              ? "flex flex-col gap-1"
+              : "flex flex-wrap items-center gap-x-3 gap-y-1",
+          )}
+        >
+          {item.opRef ? (
+            <span className="font-mono text-[13px] break-all">
+              {item.opRef}
+            </span>
+          ) : (
+            <span aria-hidden="true" className="font-mono tracking-widest">
+              {DOTS}
+            </span>
+          )}
+          <span
+            className={item.opRef ? "text-muted-foreground text-xs" : undefined}
+          >
+            {item.opRef
+              ? "Resolves using 1Password and never sent to agents"
+              : "Never sent to agents"}
           </span>
-        ) : (
-          <span aria-hidden="true" className="font-mono tracking-widest">
-            {DOTS}
+          <span
+            className={cn("text-muted-foreground", item.opRef && "text-xs")}
+          >
+            Set <time dateTime={item.rotatedAt}>{dayOf(item.rotatedAt)}</time>
           </span>
-        )}
-        <span>
-          {item.opRef
-            ? "Resolves using 1Password and never sent to agents"
-            : "Never sent to agents"}
-        </span>
-        <span className="text-muted-foreground">
-          Set <time dateTime={item.rotatedAt}>{dayOf(item.rotatedAt)}</time>
-        </span>
+        </div>
         {onReplace ? (
           <Button
             ref={replaceRef}
             variant="outline"
             size="sm"
-            className="sm:ml-auto"
+            className="shrink-0"
             onClick={onReplace}
           >
             Replace
