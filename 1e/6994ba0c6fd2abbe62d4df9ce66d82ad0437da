@@ -1,0 +1,25 @@
+apps/web/src/lib/screens/add-item/use-key-visibility.ts
+  s_d89ca083f019de::t_c83acf2efb439c 13
+packages/api/src/lib/openapi/items.ts
+  s_d89ca083f019de::t_c83acf2efb439c 130,315,505
+apps/web/src/lib/api/v2-items.ts
+  s_d89ca083f019de::t_c83acf2efb439c 25-27
+packages/api/openapi/v2.json
+  s_d89ca083f019de::t_d229491359dfda 1669,1707,1761,3404
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e6994ba0c6fd2abbe62d4df9ce66d82ad0437da",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
