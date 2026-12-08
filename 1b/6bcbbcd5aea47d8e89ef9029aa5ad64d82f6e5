@@ -1,0 +1,48 @@
+apps/web/src/lib/screens/add-item/llm-inline-field.tsx
+  s_d89ca083f019de::t_becc3d3751c3e0 4,73
+apps/web/src/lib/screens/add-item/use-key-visibility.ts
+  s_d89ca083f019de::t_becc3d3751c3e0 1-17
+apps/web/src/lib/screens/add-item/key-value-field.test.tsx
+  s_d89ca083f019de::t_becc3d3751c3e0 1-91
+packages/api/openapi/v2.json
+  s_d89ca083f019de::t_6f4920bb9e21be 1760-1766,1776
+apps/web/src/app/(dashboard)/o/[orgId]/i/[itemId]/_components/item-screen.test.tsx
+  s_d89ca083f019de::t_9809278db6ad95 1336-1351
+apps/web/src/lib/api/v2-items.ts
+  s_d89ca083f019de::t_9809278db6ad95 31-33
+apps/web/src/lib/screens/add-item/llm-key-row.tsx
+  s_d89ca083f019de::t_becc3d3751c3e0 5,7-11,122-124
+packages/api/src/services/item-details-service.ts
+  s_d89ca083f019de::t_9809278db6ad95 19-22,28-29,104-105,115-116,128,131
+packages/api/src/lib/openapi/vault-reads.pg.test.ts
+  s_d89ca083f019de::t_9809278db6ad95 640-655,663-664
+  s_d89ca083f019de::t_82a3c7cf88a028 656-661
+  s_d89ca083f019de::t_6dcaa797878c11 662
+apps/web/src/lib/screens/add-item/add-item-words.ts
+  s_d89ca083f019de::t_becc3d3751c3e0 16-17
+apps/web/src/lib/screens/add-item/key-value-field.tsx
+  s_d89ca083f019de::t_becc3d3751c3e0 3,15-16,40,68,79-81,120,145
+  s_d89ca083f019de::t_f5b58e88264202 29-30
+apps/web/src/app/(dashboard)/o/[orgId]/i/[itemId]/_components/item-facts.tsx
+  s_d89ca083f019de::t_9809278db6ad95 19,43,63-75
+packages/api/src/lib/openapi/vault-writes.pg.test.ts
+  s_d89ca083f019de::t_9809278db6ad95 897,924
+packages/api/src/lib/openapi/items.ts
+  s_d89ca083f019de::t_9809278db6ad95 128-131,228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b6bcbbcd5aea47d8e89ef9029aa5ad64d82f6e5",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
