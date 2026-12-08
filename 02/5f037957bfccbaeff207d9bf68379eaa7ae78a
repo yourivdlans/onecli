@@ -1,0 +1,40 @@
+packages/api/src/services/item-service.test.ts
+  s_d89ca083f019de::t_99d0e136e7a245 8,13-16,21-22,29-39,47-49,57-58
+  s_d89ca083f019de::t_03a9bb583fb5eb 17-20,23-28,40-46,50-56
+  s_d89ca083f019de::t_cc3728e375c04d 59
+apps/web/src/lib/screens/add-item/add-item-words.ts
+  s_d89ca083f019de::t_58f0bec3b0a259 1,68-69
+packages/api/src/validations/secret.ts
+  s_d89ca083f019de::t_58f0bec3b0a259 254,264-272
+  s_d89ca083f019de::t_8b2e9703539cab 273-275
+packages/api/src/lib/openapi/vault-writes.pg.test.ts
+  s_d89ca083f019de::t_03a9bb583fb5eb 295-296,301-307,311-323,325-328
+  s_d89ca083f019de::t_ffd1c80be8abd2 324
+  s_d89ca083f019de::t_99d0e136e7a245 292-294,297-300,308-310,329-335
+apps/web/src/lib/screens/add-item/add-item-words.test.ts
+  s_d89ca083f019de::t_99d0e136e7a245 69,74,79-83,88-92
+  s_d89ca083f019de::t_03a9bb583fb5eb 70-73,75-78,84-87
+packages/api/src/lib/openapi/items.ts
+  s_d89ca083f019de::t_58f0bec3b0a259 35,308,310
+packages/api/src/services/item-service.ts
+  s_d89ca083f019de::t_58f0bec3b0a259 29-32,588-600,604,612,616,745-749
+  s_d89ca083f019de::t_7a14abaf06f52d 28
+packages/api/openapi/v2.json
+  s_d89ca083f019de::t_24e08f06b9c3f3 1669,1707
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "025f037957bfccbaeff207d9bf68379eaa7ae78a",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
