@@ -1,0 +1,29 @@
+packages/api/src/services/item-service.ts
+  s_d89ca083f019de::t_99e0704fe928d0 1222-1230
+packages/api/src/lib/openapi/items.ts
+  s_d89ca083f019de::t_99e0704fe928d0 500
+packages/api/src/services/item-replace-value.test.ts
+  s_d89ca083f019de::t_aef3189e79b5a9 139-148
+  s_d89ca083f019de::t_99e0704fe928d0 137-138,149-150
+packages/api/src/lib/openapi/vault-writes.pg.test.ts
+  s_d89ca083f019de::t_99e0704fe928d0 917,923-924
+  s_d89ca083f019de::t_aef3189e79b5a9 918-922,925-940
+packages/api/openapi/v2.json
+  s_d89ca083f019de::t_45879f2d1d3649 3396
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47f1b42adab79ea68bd72360f6480c3d2e75358c",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
