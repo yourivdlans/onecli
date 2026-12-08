@@ -1,0 +1,21 @@
+apps/web/src/hooks/use-items.test.tsx
+  s_d89ca083f019de::t_1dec1ea18b6dea 265-289
+apps/web/src/hooks/use-items.ts
+  s_d89ca083f019de::t_be44901672cb07 194-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "17641c29dd5913e5c79a20df706049c41d9cdf2a",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
