@@ -1,0 +1,21 @@
+apps/web/src/app/(dashboard)/o/[orgId]/i/[itemId]/_components/item-facts.tsx
+  s_d89ca083f019de::t_464812b1df47ab 9,61
+apps/web/src/app/(dashboard)/o/[orgId]/i/[itemId]/_components/item-value.tsx
+  s_d89ca083f019de::t_464812b1df47ab 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0864b6a7288be63b05fec8f8b91c6c3d99f9f6f",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
