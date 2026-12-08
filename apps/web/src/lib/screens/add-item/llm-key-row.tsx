@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { pastedOpRef } from "@onecli/api/validations/secret";
 import { Button } from "@onecli/ui/components/button";
-import {
-  valueProblem,
-  ONEPASSWORD_VALUE_HINT,
-  type AddItemProblem,
-} from "./add-item-words";
+import { presentKeyValue } from "@/lib/key-value-presentation";
+import { valueProblem, type AddItemProblem } from "./add-item-words";
 import { LlmInlineField } from "./llm-inline-field";
 import { LlmRow } from "./llm-row";
 
@@ -47,6 +44,7 @@ export const LlmKeyRow = ({
 }: LlmKeyRowProps) => {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
+  const source = presentKeyValue(pastedOpRef(value));
   const [tried, setTried] = useState(false);
   const addButton = useRef<HTMLButtonElement | null>(null);
   // Set when the line closes, so the keyboard lands on "Add key" again
@@ -106,7 +104,7 @@ export const LlmKeyRow = ({
     <LlmInlineField
       value={value}
       onChange={setValue}
-      secret
+      secret={source.reference === null}
       placeholder={label}
       fieldLabel={label}
       submitLabel="Add the key"
@@ -119,9 +117,8 @@ export const LlmKeyRow = ({
       requestId={problem?.requestId}
       hint={
         <p className="text-muted-foreground text-xs">
-          {pastedOpRef(value) !== null
-            ? ONEPASSWORD_VALUE_HINT
-            : "Stored encrypted. Never shown again, never sent to agents."}
+          {source.inputHint ??
+            "Stored encrypted. Never shown again, never sent to agents."}
         </p>
       }
     />

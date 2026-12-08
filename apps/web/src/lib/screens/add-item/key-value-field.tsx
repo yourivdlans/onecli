@@ -13,7 +13,6 @@ import {
 import { Label } from "@onecli/ui/components/label";
 import { cn } from "@onecli/ui/lib/utils";
 import { useKeyVisibility } from "./use-key-visibility";
-import { ONEPASSWORD_VALUE_HINT } from "./add-item-words";
 
 export interface KeyValueFieldProps {
   /** The field's name. "Key" unless said otherwise. */
@@ -37,7 +36,7 @@ export const KeyValueField = ({
   placeholder,
   disabled = false,
 }: KeyValueFieldProps) => {
-  const { reference, shown, toggle } = useKeyVisibility(value);
+  const { source, shown, toggle } = useKeyVisibility(value);
   const fieldId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -76,9 +75,8 @@ export const KeyValueField = ({
         className="text-muted-foreground flex items-center gap-1.5 text-xs"
       >
         <Lock className="size-3.5" aria-hidden="true" />
-        {reference
-          ? ONEPASSWORD_VALUE_HINT
-          : "Encrypted. Never shown again, never sent to agents."}
+        {source.inputHint ??
+          "Encrypted. Never shown again, never sent to agents."}
       </p>
       {problem ? (
         <p id={errorId} role="alert" className="text-destructive text-sm">

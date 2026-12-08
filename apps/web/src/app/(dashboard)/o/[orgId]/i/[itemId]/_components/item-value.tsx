@@ -1,31 +1,14 @@
 import { cn } from "@onecli/ui/lib/utils";
 import type { ItemDetails } from "@/lib/api/v2-items";
 import { dayOf } from "@/lib/screens/items/item-words";
-
-interface ValueSource {
-  reference: string | null;
-  description: string;
-}
-
-const inlineSource: ValueSource = {
-  reference: null,
-  description: "Never sent to agents",
-};
-
-const valueSourceOf = (item: Pick<ItemDetails, "opRef">): ValueSource =>
-  item.opRef
-    ? {
-        reference: item.opRef,
-        description: "Resolves using 1Password and never sent to agents",
-      }
-    : inlineSource;
+import { presentKeyValue } from "@/lib/key-value-presentation";
 
 export const ItemValue = ({
   item,
 }: {
   item: Pick<ItemDetails, "opRef" | "rotatedAt">;
 }) => {
-  const source = valueSourceOf(item);
+  const source = presentKeyValue(item.opRef ?? null);
   const external = source.reference !== null;
 
   return (

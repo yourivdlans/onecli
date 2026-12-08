@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { pastedOpRef } from "@onecli/api/validations/secret";
 import { Check, KeyRound, LoaderCircle, X } from "lucide-react";
 import { Button } from "@onecli/ui/components/button";
 import {
@@ -70,7 +69,7 @@ export const LlmInlineField = ({
             <KeyRound aria-hidden="true" />
           </InputGroupAddon>
           <InputGroupInput
-            type={secret && pastedOpRef(value) === null ? "password" : "text"}
+            type={secret ? "password" : "text"}
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}

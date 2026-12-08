@@ -13,8 +13,6 @@ import type { NewKey } from "@/lib/api/v2-items";
  */
 export const NAME_MAX = 255;
 export const VALUE_MAX = 10000;
-export const ONEPASSWORD_VALUE_HINT =
-  "Resolves using 1Password and never sent to agents.";
 export const HOST_MAX = 1000;
 export const PATH_MAX = 1000;
 
