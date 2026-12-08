@@ -262,6 +262,31 @@ describe("the item writes", () => {
     expect(toast.success).toHaveBeenCalledWith("Added to Engineering");
   });
 
+  it("reads complete details after adding a reference, even while the creation answer is fresh", async () => {
+    const made = { ...ITEM, id: "i7" };
+    const details = {
+      ...made,
+      opRef: "op://vault/item/password",
+      sentAs: "Authorization: Bearer ••••",
+      addedBy: null,
+    };
+    api.create.mockResolvedValue(made);
+    api.get.mockResolvedValue(details);
+    const { client, wrapper } = setup();
+    client.setDefaultOptions({ queries: { staleTime: 30_000, retry: false } });
+    const creation = renderHook(() => useCreateItem(), { wrapper });
+    await act(() =>
+      creation.result.current.mutateAsync({
+        ...NEW_KEY,
+        key: { ...NEW_KEY.key, value: details.opRef },
+      }),
+    );
+    const page = renderHook(() => useItem("i7"), { wrapper });
+    await waitFor(() => expect(page.result.current.data).toEqual(details));
+    expect(api.get).toHaveBeenCalledWith("i7");
+    client.clear();
+  });
+
   // The input of an add holds the key. Nothing keeps it once the call is
   // done: not the query cache, and not the list of finished writes.
   it("an add leaves the key's value in no cache", async () => {
