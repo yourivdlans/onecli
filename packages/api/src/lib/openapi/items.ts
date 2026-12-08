@@ -497,7 +497,7 @@ export const replaceValueBodySchema = z
     // Fixed words: no issue message ever quotes the value back.
     value: keyValueSchema.meta({
       description:
-        "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source. No answer ever carries the value or reference back.",
+        "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source, or updates an existing reference. No answer ever carries the value or reference back.",
     }),
   })
   .strict()

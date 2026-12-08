@@ -1217,14 +1217,17 @@ export const replaceItemValue = async (
     select: { valueSource: true, injectionConfig: true, workspaceId: true },
   });
   if (!owner?.workspaceId) throw itemNotFound();
-  if (owner.valueSource === "onepassword") {
-    throw new ServiceError(
-      "UNPROCESSABLE",
-      "This key reads its value from 1Password. Change it there.",
-    );
-  }
   try {
     const source = keyValueSource(value);
+    if (
+      owner.valueSource === "onepassword" &&
+      source.valueSource !== "onepassword"
+    ) {
+      throw new ServiceError(
+        "UNPROCESSABLE",
+        "This key reads its value from 1Password. Enter a 1Password reference, or change the value in 1Password.",
+      );
+    }
     // Reference values are checked by the gateway after resolution.
     if (
       source.valueSource !== "onepassword" &&

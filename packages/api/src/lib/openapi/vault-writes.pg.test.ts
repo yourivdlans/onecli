@@ -914,6 +914,30 @@ describe.skipIf(!PROOF_URL)(
           expect(audit).toHaveLength(1);
           expect(JSON.stringify(audit)).not.toContain(opRef);
           expect((await replace(id, { value: NEW }, '"2"')).status).toBe(422);
+          const nextRef = "op://OneCLI Trial/Another item/password";
+          const changed = await replace(
+            id,
+            { value: quoted ? `"${nextRef}"` : nextRef },
+            '"2"',
+          );
+          expect(changed.status).toBe(200);
+          expect(changed.text).not.toContain(nextRef);
+          expect(
+            await db.secret.findUniqueOrThrow({ where: { id } }),
+          ).toMatchObject({
+            valueSource: "onepassword",
+            opRef: nextRef,
+            encryptedValue: null,
+            currentVersion: 3,
+          });
+          expect(
+            await db.itemVersion.findFirstOrThrow({
+              where: { secretId: id, version: 3 },
+            }),
+          ).toMatchObject({
+            encryptedValue: null,
+            config: { valueSource: "onepassword", opRef: nextRef },
+          });
         },
       );
 

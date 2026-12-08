@@ -134,6 +134,20 @@ describe("replaceItemValue", () => {
     });
   });
 
+  it("updates the reference of an existing 1Password key", async () => {
+    state.secrets.set("op", key("op", { valueSource: "onepassword" }));
+    await replaceItemValue(
+      caller,
+      "op",
+      '"op://vault/another item/password"',
+      2,
+    );
+    expect(state.updateCalls[0]?.[2]).toEqual({
+      valueSource: "onepassword",
+      opRef: "op://vault/another item/password",
+    });
+  });
+
   it.each(['"op://vault/item"', '"op://vault/item/field'])(
     "refuses a malformed quoted reference without writing or quoting it back",
     async (value) => {
