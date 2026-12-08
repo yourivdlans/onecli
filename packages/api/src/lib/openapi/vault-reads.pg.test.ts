@@ -637,6 +637,31 @@ describe.skipIf(!PROOF_URL)(
       expect((await read(CONN)).sentAs).toBeNull();
     });
 
+    it("shows references only on signed-in item details, never on agent reads or lists", async () => {
+      const opRef = "op://vault/item/password";
+      expect((await (await get(`/items/${SECRET}`)).json()).opRef).toBeNull();
+      await db.secret.update({
+        where: { id: SECRET },
+        data: { valueSource: "onepassword", opRef },
+      });
+      const details = await get(`/items/${SECRET}`);
+      expect(details.status).toBe(200);
+      expect((await details.json()).opRef).toBe(opRef);
+      expect(await (await get(`/vaults/${VAULT}/items`)).text()).not.toContain(
+        opRef,
+      );
+      expect((await get(`/items/${SECRET}`, OTHER, OTHER_ORG)).status).toBe(
+        404,
+      );
+      const { readUsableItems } =
+        await import("../../services/item-service.js");
+      const usable = await readUsableItems(ORG, VAULT, {
+        after: null,
+        take: 100,
+      });
+      expect(JSON.stringify(usable)).not.toContain(opRef);
+    });
+
     it("a key answers who added it, and nobody once they left the organization", async () => {
       const { itemDetailsSchema } = await import("./items.js");
       const addedBy = async () =>

@@ -16,6 +16,7 @@ export interface ItemFactsProps {
     | "createdAt"
     | "rotatedAt"
     | "lastUsedAt"
+    | "opRef"
     | "sentAs"
     | "addedBy"
   >;
@@ -39,7 +40,7 @@ export interface ItemFactsProps {
 const DOTS = "••••••••••••••••••••";
 
 /**
- * What an item is: its value (never shown), where it works, how it is
+ * What an item is: its masked value or readable reference, where it works, how it is
  * sent, which vault holds it and who added it. A row the API has nothing
  * for is left out, never shown empty.
  */
@@ -59,10 +60,20 @@ export const ItemFacts = ({
         term="Value"
         className="flex flex-wrap items-center gap-x-3 gap-y-1"
       >
-        <span aria-hidden="true" className="font-mono tracking-widest">
-          {DOTS}
+        {item.opRef ? (
+          <span className="w-full min-w-0 font-mono break-all">
+            {item.opRef}
+          </span>
+        ) : (
+          <span aria-hidden="true" className="font-mono tracking-widest">
+            {DOTS}
+          </span>
+        )}
+        <span>
+          {item.opRef
+            ? "Resolves using 1Password and never sent to agents"
+            : "Never sent to agents"}
         </span>
-        <span>Never sent to agents</span>
         <span className="text-muted-foreground">
           Set <time dateTime={item.rotatedAt}>{dayOf(item.rotatedAt)}</time>
         </span>

@@ -125,6 +125,10 @@ export const itemSchema = z
 
 export const itemDetailsSchema = itemSchema
   .extend({
+    opRef: z.string().nullable().openapi({
+      description:
+        "1Password reference for the signed-in item page. Never the resolved credential. null: an inline key or app.",
+    }),
     sentAs: z.string().nullable().openapi({
       description:
         "How the gateway sends a key, the value as dots: a header, a query parameter or a path. Built from the stored config, never from the value. null: an app, or not known.",
@@ -221,6 +225,7 @@ const detailsToWire = (
   item: ItemDetailsView,
 ): z.infer<typeof itemDetailsSchema> => ({
   ...itemToWire(item),
+  opRef: item.opRef,
   sentAs: item.sentAs,
   addedBy: item.addedBy ? { name: item.addedBy.name } : null,
 });

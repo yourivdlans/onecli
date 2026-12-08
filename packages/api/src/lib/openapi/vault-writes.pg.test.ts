@@ -894,7 +894,7 @@ describe.skipIf(!PROOF_URL)(
           const value = quoted ? ` "${opRef}"\n` : opRef;
           const res = await replace(id, { value }, '"1"');
           expect(res.status).toBe(200);
-          expect(res.text).not.toContain(opRef);
+          expect(JSON.parse(res.text).opRef).toBe(opRef);
           const expected = { valueSource: "onepassword", opRef };
           expect(
             await db.secret.findUniqueOrThrow({ where: { id } }),
@@ -921,7 +921,7 @@ describe.skipIf(!PROOF_URL)(
             '"2"',
           );
           expect(changed.status).toBe(200);
-          expect(changed.text).not.toContain(nextRef);
+          expect(JSON.parse(changed.text).opRef).toBe(nextRef);
           expect(
             await db.secret.findUniqueOrThrow({ where: { id } }),
           ).toMatchObject({

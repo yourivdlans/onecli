@@ -28,7 +28,9 @@ export type Item = z.infer<typeof itemSchema>;
  * missing for a moment.
  */
 export type ItemDetails = Item &
-  Partial<Pick<z.infer<typeof itemDetailsSchema>, "sentAs" | "addedBy">>;
+  Partial<
+    Pick<z.infer<typeof itemDetailsSchema>, "sentAs" | "addedBy" | "opRef">
+  >;
 type PermissionsWire = z.infer<typeof permissionsSchema>;
 
 /**

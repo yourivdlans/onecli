@@ -2,8 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
+import { pastedOpRef } from "@onecli/api/validations/secret";
 import { Button } from "@onecli/ui/components/button";
-import { valueProblem, type AddItemProblem } from "./add-item-words";
+import {
+  valueProblem,
+  ONEPASSWORD_VALUE_HINT,
+  type AddItemProblem,
+} from "./add-item-words";
 import { LlmInlineField } from "./llm-inline-field";
 import { LlmRow } from "./llm-row";
 
@@ -114,7 +119,9 @@ export const LlmKeyRow = ({
       requestId={problem?.requestId}
       hint={
         <p className="text-muted-foreground text-xs">
-          Stored encrypted. Never shown again, never sent to agents.
+          {pastedOpRef(value) !== null
+            ? ONEPASSWORD_VALUE_HINT
+            : "Stored encrypted. Never shown again, never sent to agents."}
         </p>
       }
     />
