@@ -1,0 +1,44 @@
+packages/api/src/services/item-replace-value.test.ts
+  s_d89ca083f019de::t_6b7fd310416d15 100,106-125,130,135-146
+  s_d89ca083f019de::t_386f71a2468098 126-129,131-134
+  s_d89ca083f019de::t_1a8bc315542f4d 147
+apps/web/src/lib/screens/add-item/add-item-words.ts
+  s_d89ca083f019de::t_d42816f910eee9 1-5,72-73
+packages/api/src/lib/openapi/vault-writes.pg.test.ts
+  s_d89ca083f019de::t_386f71a2468098 889-915,917-918,920-930
+  s_d89ca083f019de::t_6b7fd310416d15 292-298,304,310-311,919
+  s_d89ca083f019de::t_3dd33ff41f9eca 916
+  s_d89ca083f019de::t_dc821b25093e29 931
+packages/api/src/lib/openapi/items.ts
+  s_d89ca083f019de::t_d42816f910eee9 498
+  s_d89ca083f019de::t_386f71a2468098 310,499-501
+packages/api/openapi/v2.json
+  s_d89ca083f019de::t_eacbca021d3060 1669,1707,3396
+apps/web/src/lib/screens/add-item/add-item-words.test.ts
+  s_d89ca083f019de::t_386f71a2468098 83-89
+  s_d89ca083f019de::t_6b7fd310416d15 73
+packages/api/src/services/item-service.test.ts
+  s_d89ca083f019de::t_6b7fd310416d15 14-20,64-65
+  s_d89ca083f019de::t_386f71a2468098 23-25,66-72
+  s_d89ca083f019de::t_886ac4ca4fac62 73
+packages/api/src/services/item-service.ts
+  s_d89ca083f019de::t_d42816f910eee9 32,588-590,596-603,1227-1238,1243
+packages/api/src/validations/secret.ts
+  s_d89ca083f019de::t_d42816f910eee9 264-273,276-278,280-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "312c5c481e57eb42d563fae04f55c5f2154cabcb",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
