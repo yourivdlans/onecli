@@ -6,6 +6,7 @@ import { Fact } from "@/lib/components/fact";
 import { TEXT_LINK_CLASS } from "@/lib/components/text-link-class";
 import { VaultTile } from "@/lib/screens/vaults/vault-tile";
 import { dayOf, lastUsedWords } from "@/lib/screens/items/item-words";
+import { ItemValue } from "./item-value";
 
 export interface ItemFactsProps {
   item: Pick<
@@ -36,9 +37,6 @@ export interface ItemFactsProps {
   replaceRef?: React.Ref<HTMLButtonElement>;
 }
 
-/** Dots in place of a value. The API never sends one: these say so. */
-const DOTS = "••••••••••••••••••••";
-
 /**
  * What an item is: its masked value or readable reference, where it works, how it is
  * sent, which vault holds it and who added it. A row the API has nothing
@@ -60,36 +58,7 @@ export const ItemFacts = ({
         term="Value"
         className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"
       >
-        <div
-          className={cn(
-            "min-w-0",
-            item.opRef
-              ? "flex flex-col gap-1"
-              : "flex flex-wrap items-center gap-x-3 gap-y-1",
-          )}
-        >
-          {item.opRef ? (
-            <span className="font-mono text-[13px] break-all">
-              {item.opRef}
-            </span>
-          ) : (
-            <span aria-hidden="true" className="font-mono tracking-widest">
-              {DOTS}
-            </span>
-          )}
-          <span
-            className={item.opRef ? "text-muted-foreground text-xs" : undefined}
-          >
-            {item.opRef
-              ? "Resolves using 1Password and never sent to agents"
-              : "Never sent to agents"}
-          </span>
-          <span
-            className={cn("text-muted-foreground", item.opRef && "text-xs")}
-          >
-            Set <time dateTime={item.rotatedAt}>{dayOf(item.rotatedAt)}</time>
-          </span>
-        </div>
+        <ItemValue item={item} />
         {onReplace ? (
           <Button
             ref={replaceRef}
