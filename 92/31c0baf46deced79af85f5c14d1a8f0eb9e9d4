@@ -1,0 +1,29 @@
+apps/web/src/lib/key-value-presentation.ts
+  s_d89ca083f019de::t_a6bbc0b3778a74 1-17
+apps/web/src/lib/screens/add-item/key-value-field.tsx
+  s_d89ca083f019de::t_a6bbc0b3778a74 39,78-79
+apps/web/src/lib/screens/add-item/use-key-visibility.ts
+  s_d89ca083f019de::t_a6bbc0b3778a74 3,7-8,14
+apps/web/src/app/(dashboard)/o/[orgId]/i/[itemId]/_components/item-value.tsx
+  s_d89ca083f019de::t_a6bbc0b3778a74 4,11
+apps/web/src/lib/screens/add-item/llm-inline-field.tsx
+  s_d89ca083f019de::t_a6bbc0b3778a74 72
+apps/web/src/lib/screens/add-item/llm-key-row.tsx
+  s_d89ca083f019de::t_a6bbc0b3778a74 7-8,47,107,120-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9231c0baf46deced79af85f5c14d1a8f0eb9e9d4",
+  "prompts": {},
+  "sessions": {
+    "s_d89ca083f019de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25529-594e-7821-91e5-4588f5b06b5e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Youri van der Lans <youri@itflows.nl>"
+    }
+  }
+}
