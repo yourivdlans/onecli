@@ -289,21 +289,26 @@ describe.skipIf(!PROOF_URL)(
       }
     });
 
-    it.each(["api_key", "anthropic", "openai"] as const)(
-      "a pasted %s reference is stored for the gateway and never probed as a literal key",
-      async (kind) => {
+    it.each(
+      (["api_key", "anthropic", "openai"] as const).flatMap((kind) =>
+        [false, true].map((quoted) => ({ kind, quoted })),
+      ),
+    )(
+      "a pasted $kind reference is stored for the gateway and never probed as a literal key (quoted: $quoted)",
+      async ({ kind, quoted }) => {
         const { setLlmKeyCheck } =
           await import("../../services/llm-key-check.js");
         const probe = vi.fn(async () => {});
         setLlmKeyCheck(probe);
         const opRef = "op://API Keys/Example/credential";
+        const value = quoted ? ` "${opRef}"\n` : ` ${opRef}\n`;
         try {
           const made = await call(
             "POST",
             `/vaults/${VAULT}/items`,
             kind === "api_key"
-              ? { ...apiKey, value: ` ${opRef}\n` }
-              : { kind: "llm_key", provider: kind, value: ` ${opRef}\n` },
+              ? { ...apiKey, value }
+              : { kind: "llm_key", provider: kind, value },
           );
           expect(made.status).toBe(201);
           expect(made.text).not.toContain(opRef);
@@ -880,6 +885,49 @@ describe.skipIf(!PROOF_URL)(
 
     describe("PUT /items/{id}/value", () => {
       const NEW = `${PLANTED}-replaced`;
+
+      it.each([false, true])(
+        "replacing an inline value with a reference keeps only the normalized reference (quoted: %s)",
+        async (quoted) => {
+          const id = await keyWithValues(0);
+          const opRef = "op://OneCLI Trial/Some other test/password";
+          const value = quoted ? ` "${opRef}"\n` : opRef;
+          const res = await replace(id, { value }, '"1"');
+          expect(res.status).toBe(200);
+          expect(res.text).not.toContain(opRef);
+          const expected = { valueSource: "onepassword", opRef };
+          expect(
+            await db.secret.findUniqueOrThrow({ where: { id } }),
+          ).toMatchObject({
+            ...expected,
+            encryptedValue: null,
+            currentVersion: 2,
+          });
+          expect(
+            await db.itemVersion.findFirstOrThrow({
+              where: { secretId: id, version: 2 },
+            }),
+          ).toMatchObject({ encryptedValue: null, config: expected });
+          const audit = await db.auditLog.findMany({
+            where: { organizationId: ORG, action: "rotate" },
+          });
+          expect(audit).toHaveLength(1);
+          expect(JSON.stringify(audit)).not.toContain(opRef);
+          expect((await replace(id, { value: NEW }, '"2"')).status).toBe(422);
+        },
+      );
+
+      it.each(['"op://vault/item"', '"op://vault/item/field'])(
+        "rejects malformed quoted references without writing a version",
+        async (value) => {
+          const id = await keyWithValues(0);
+          const before = await keyState(id);
+          const res = await replace(id, { value }, '"1"');
+          expect(res.status).toBe(422);
+          expect(res.text).not.toContain(value);
+          expect(await keyState(id)).toEqual(before);
+        },
+      );
 
       it("replaces the value as a new version, sealed, audited as rotate, never echoed", async () => {
         const id = await keyWithValues(0);

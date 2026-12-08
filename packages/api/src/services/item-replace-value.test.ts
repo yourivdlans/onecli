@@ -97,11 +97,53 @@ describe("replaceItemValue", () => {
       [
         { workspaceId: "vault-a" },
         "k1",
-        { value: PLANTED },
+        { valueSource: "inline", value: PLANTED },
         { userId: "u1", ifVersion: 4 },
       ],
     ]);
   });
+
+  it.each([
+    "op://OneCLI Trial/Some other test/password",
+    ' "op://OneCLI Trial/Some other test/password"\n',
+  ])("switches an inline key to a normalized reference", async (value) => {
+    state.secrets.set("k1", key("k1"));
+    await replaceItemValue(caller, "k1", value, 4);
+    expect(state.updateCalls).toEqual([
+      [
+        { workspaceId: "vault-a" },
+        "k1",
+        {
+          valueSource: "onepassword",
+          opRef: "op://OneCLI Trial/Some other test/password",
+        },
+        { userId: "u1", ifVersion: 4 },
+      ],
+    ]);
+  });
+
+  it("accepts a reference for a path key without treating the reference as the injected value", async () => {
+    state.secrets.set(
+      "path",
+      key("path", { injectionConfig: { pathTemplate: "/bot{value}" } }),
+    );
+    await replaceItemValue(caller, "path", '"op://vault/item/field"', 1);
+    expect(state.updateCalls[0]?.[2]).toEqual({
+      valueSource: "onepassword",
+      opRef: "op://vault/item/field",
+    });
+  });
+
+  it.each(['"op://vault/item"', '"op://vault/item/field'])(
+    "refuses a malformed quoted reference without writing or quoting it back",
+    async (value) => {
+      state.secrets.set("k1", key("k1"));
+      const error = await refusal(replaceItemValue(caller, "k1", value, 1));
+      expect(error.code).toBe("UNPROCESSABLE");
+      expect(error.message).not.toContain(value);
+      expect(state.updateCalls).toEqual([]);
+    },
+  );
 
   it("answers 404 for a foreign, org-level or unusable key", async () => {
     state.secrets.set(

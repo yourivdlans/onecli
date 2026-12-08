@@ -29,6 +29,7 @@ import {
   isPathInjection,
   isPathSafeValue,
   opRefSchema,
+  pastedOpRef,
 } from "../validations/secret";
 import {
   listVersions,
@@ -584,19 +585,22 @@ const LLM_HOSTS = {
   openai: "api.openai.com",
 } as const;
 
-/** The stored form of a `/v2` key: the same for a vault's key and a shared key. */
-export const toSecretInput = (input: KeyItemInput): CreateSecretInput => {
-  const value = input.value.trim();
-  const fromOnePassword = value.startsWith("op://");
-  if (fromOnePassword && !opRefSchema.safeParse(value).success) {
+const keyValueSource = (value: string) => {
+  const opRef = pastedOpRef(value);
+  if (opRef !== null && !opRefSchema.safeParse(opRef).success) {
     throw new ServiceError(
       "BAD_REQUEST",
       "Must be a 1Password reference (op://vault/item/field)",
     );
   }
-  const source = fromOnePassword
-    ? { valueSource: "onepassword" as const, opRef: value }
-    : { valueSource: "inline" as const, value: input.value };
+  return opRef !== null
+    ? { valueSource: "onepassword" as const, opRef }
+    : { valueSource: "inline" as const, value };
+};
+
+/** The stored form of a `/v2` key: the same for a vault's key and a shared key. */
+export const toSecretInput = (input: KeyItemInput): CreateSecretInput => {
+  const source = keyValueSource(input.value);
   return input.kind === "api_key"
     ? {
         name: input.name,
@@ -1219,23 +1223,24 @@ export const replaceItemValue = async (
       "This key reads its value from 1Password. Change it there.",
     );
   }
-  // updateSecret checks a path value only beside a new injection config.
-  // Fixed words: the value is never quoted back.
-  if (
-    isPathInjection(owner.injectionConfig) &&
-    !isPathSafeValue(value.trim())
-  ) {
-    throw new ServiceError(
-      "UNPROCESSABLE",
-      "This key is sent in the URL path, so its value cannot hold / ? # % spaces or control characters.",
-    );
-  }
   try {
+    const source = keyValueSource(value);
+    // Reference values are checked by the gateway after resolution.
+    if (
+      source.valueSource !== "onepassword" &&
+      isPathInjection(owner.injectionConfig) &&
+      !isPathSafeValue(value.trim())
+    ) {
+      throw new ServiceError(
+        "UNPROCESSABLE",
+        "This key is sent in the URL path, so its value cannot hold / ? # % spaces or control characters.",
+      );
+    }
     await updateSecret(
       // The key's own owner, from its row, never a vault id from the URL.
       { workspaceId: owner.workspaceId },
       itemId,
-      { value },
+      source,
       { userId: caller.userId, ifVersion: expected },
     );
   } catch (error) {

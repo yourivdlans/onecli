@@ -11,12 +11,18 @@ import {
 const NO_PERMS = { item: null, tools: [] };
 
 describe("pasted 1Password references", () => {
-  it.each(["api_key", "anthropic", "openai"] as const)(
-    "%s uses the reference source without an inline value",
-    (kind) => {
+  it.each(
+    (["api_key", "anthropic", "openai"] as const).flatMap((kind) =>
+      [false, true].map((quoted) => ({ kind, quoted })),
+    ),
+  )(
+    "$kind uses the reference source without an inline value (quoted: $quoted)",
+    ({ kind, quoted }) => {
       const common = {
         name: "My key",
-        value: "  op://API Keys/Example/credential\n",
+        value: quoted
+          ? '  "op://API Keys/Example/credential"\n'
+          : "  op://API Keys/Example/credential\n",
       };
       const key = toSecretInput(
         kind === "api_key"
@@ -54,6 +60,16 @@ describe("pasted 1Password references", () => {
         value: "plain-key",
       }),
     ).toMatchObject({ valueSource: "inline", value: "plain-key" });
+  });
+
+  it("preserves quotes that belong to an ordinary key", () => {
+    expect(
+      toSecretInput({
+        kind: "llm_key",
+        provider: "anthropic",
+        value: '"plain-key"',
+      }),
+    ).toMatchObject({ valueSource: "inline", value: '"plain-key"' });
   });
 });
 

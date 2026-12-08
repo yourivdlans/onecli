@@ -1,4 +1,8 @@
-import { hostPatternSchema, opRefSchema } from "@onecli/api/validations/secret";
+import {
+  hostPatternSchema,
+  opRefSchema,
+  pastedOpRef,
+} from "@onecli/api/validations/secret";
 import { V2ApiError } from "@/lib/api/v2-client";
 import type { App } from "@/lib/api/v2-apps";
 import type { NewKey } from "@/lib/api/v2-items";
@@ -65,7 +69,8 @@ export const valueProblem = (value: string): string | null => {
   if (trimmed === "") return "Paste the key.";
   if (trimmed.length > VALUE_MAX)
     return `A key can be ${VALUE_MAX} characters at most.`;
-  if (trimmed.startsWith("op://") && !opRefSchema.safeParse(trimmed).success)
+  const opRef = pastedOpRef(value);
+  if (opRef !== null && !opRefSchema.safeParse(opRef).success)
     return "Use a 1Password reference like op://vault/item/field.";
   return null;
 };

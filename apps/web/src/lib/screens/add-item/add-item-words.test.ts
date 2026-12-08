@@ -70,6 +70,7 @@ describe("a key's fields", () => {
     for (const value of [
       "op://vault/item/field",
       " op://API Keys/Example/section/credential\n",
+      ' "op://OneCLI Trial/Some other test/password"\n',
     ]) {
       expect(valueProblem(value)).toBeNull();
       for (const body of [
@@ -79,7 +80,13 @@ describe("a key's fields", () => {
         expect(createItemBodySchema.safeParse(body).success).toBe(true);
       }
     }
-    for (const value of ["op://", "op://vault", "op://vault/item"]) {
+    for (const value of [
+      "op://",
+      "op://vault",
+      "op://vault/item",
+      '"op://vault/item"',
+      '"op://vault/item/field',
+    ]) {
       expect(valueProblem(value)).toMatch(/1Password reference/);
       for (const body of [
         apiKeyBody({ ...FIELDS, value }),
