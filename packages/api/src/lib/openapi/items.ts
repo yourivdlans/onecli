@@ -127,7 +127,7 @@ export const itemDetailsSchema = itemSchema
   .extend({
     opRef: z.string().nullable().openapi({
       description:
-        "1Password reference for the signed-in item page. Never the resolved credential. null: an inline key or app.",
+        "1Password reference for the item page. Never the resolved credential. null: an inline key or app.",
     }),
     sentAs: z.string().nullable().openapi({
       description:
@@ -312,7 +312,7 @@ const keyFields = {
   name: z.string().trim().min(1).max(255),
   value: keyValueSchema.meta({
     description:
-      "The key itself (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes, resolved at request time using this vault's connected 1Password service account. No answer ever carries the value or reference back.",
+      "The key itself (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes, resolved at request time using this vault's connected 1Password service account. Credential values are never returned; item details may include the reference.",
   }),
 };
 
@@ -502,7 +502,7 @@ export const replaceValueBodySchema = z
     // Fixed words: no issue message ever quotes the value back.
     value: keyValueSchema.meta({
       description:
-        "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source, or updates an existing reference. No answer ever carries the value or reference back.",
+        "The key's new value (stored encrypted), or an op://vault/item/field reference, optionally surrounded by double quotes. A reference switches an inline key to the vault's connected 1Password source, or updates an existing reference. Credential values are never returned; item details may include the reference.",
     }),
   })
   .strict()

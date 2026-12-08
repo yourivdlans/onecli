@@ -10,7 +10,7 @@ export const useKeyVisibility = (value: string) => {
   }
   return {
     reference,
-    shown: visibility.reference === reference ? visibility.shown : reference,
+    shown: visibility.shown,
     toggle: () =>
       setVisibility((current) => ({ reference, shown: !current.shown })),
   };
